@@ -21,13 +21,29 @@ try {
   const g = await sayfa('index.html', { width: 600, height: 600 });
   await g.screenshot({ path: 'test/out/1-giris.png' });
   await g.click('#ornek'); await bekle(9200); await g.screenshot({ path: 'test/out/2-ornek.png' });
-  await g.click('#dur');
+  await g.click('#soruAc'); await g.screenshot({ path: 'test/out/7-hazirlik.png' });
+  for (let i = 0; i < 2; i++) { await g.keyboard.press('Enter'); await bekle(1500); }
+  await g.screenshot({ path: 'test/out/8-bekle.png' });
+  for (let i = 0; i < 3; i++) {
+    await g.keyboard.press('Enter'); await bekle(1200); if (!i) await g.screenshot({ path: 'test/out/9-oku.png' });
+    await g.getByText('Yeni soru').waitFor(); await g.screenshot({ path: `test/out/10-sonuc${i}.png` });
+    const tasma = await g.evaluate(() => { const k = document.getElementById('soruKok'); return k.scrollHeight - k.clientHeight; });
+    kontrol('sonuç ekranı sığıyor ' + i, tasma <= 0, tasma + ' px');
+    if (i < 2) await g.keyboard.press('Enter');
+  }
+  await g.getByText('Sorular').click(); await g.screenshot({ path: 'test/out/11-liste.png' });
+  kontrol('sorular karşılaştırılıyor', /En çok 2\. soruda/.test(await g.textContent('#soruKok h1')));
+  await g.keyboard.press('Escape'); await g.click('#dur');
   await g.click('#basla');
   await g.waitForSelector('#canli:not([hidden])', { timeout: 60000 });
   await bekle(20000); await g.screenshot({ path: 'test/out/3-yerel.png' });
   const o = await g.evaluate(() => { const a = window.__analiz, m = [...a.islemMs].sort((x, y) => x - y); return { fps: a.fps, islem: m[m.length >> 1], yuzPx: a.yuzPx, durum: a.sonuc?.status, mikro: a.kayit, sigma: a.motor.sigma, bs: a.bs?.mouthSmileLeft }; });
   kontrol('gözlük tek başına yüz okuyor', o.durum === 'canli', JSON.stringify(o));
-  await g.click('#dur');
+  await g.click('#soruAc'); await g.getByText('Atla').click(); await g.getByText('Sorum bitti').click();
+  await g.getByText('Yeni soru').waitFor({ timeout: 12000 });
+  await g.screenshot({ path: 'test/out/12-yerel-sonuc.png' });
+  kontrol('durgun fotoğrafta soru: konuşma yok', /başlamadı/.test(await g.textContent('#soruKok')), await g.textContent('#soruKok h1'));
+  await g.keyboard.press('Escape'); await g.click('#dur');
   await g.click('#bilgisayar');
   await g.waitForSelector('#canli:not([hidden])'); await bekle(500);
   const k = await g.textContent('#panel .durum');
@@ -39,6 +55,11 @@ try {
   await p.screenshot({ path: 'test/out/5-pc.png' }); await g.screenshot({ path: 'test/out/6-gozluk-pc.png' });
   kontrol('okuma bilgisayardan gözlüğe dönüyor', /kare\/sn/.test(await g.textContent('#panel .etiket')), await g.textContent('#panel .etiket'));
   kontrol('aracıdan geçen her şey şifreli', trafik.length > 5 && !trafik.some((t) => /merhaba|durum|sdp/.test(t.toString('latin1'))), trafik.length + ' mesaj');
+  await g.click('#soruAc'); await g.getByText('Atla').click(); await g.getByText('Sorum bitti').click();
+  await g.getByText('Yeni soru').waitFor({ timeout: 12000 });
+  kontrol('soru sonucu bilgisayardan gözlüğe dönüyor', true, await g.textContent('#soruKok h1'));
+  await g.keyboard.press('Escape');
+  await p.click('#soruAc'); await p.screenshot({ path: 'test/out/13-pc-soru.png' });
   // sahte kod görüntüye ulaşamaz
   const n = await sayfa('bilgisayar.html', { width: 800, height: 700 });
   await n.fill('#kod', 'AAAAAAAA'); await n.click('#gozluk'); await bekle(4000);

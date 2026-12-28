@@ -2,8 +2,9 @@
 // Gözlükte ve bilgisayarda aynı kod çalışır.
 import { Engine } from './engine.js';
 import { mikroYorum, durumYorum } from './yorum.js';
+import { SoruModu } from './soru.js';
 
-const SIFIR = [0, 0, 0, 0, 0];
+const SIFIR = [0, 0, 0];
 const url = (p) => new URL(p, import.meta.url).href;
 let model;
 
@@ -26,8 +27,9 @@ const acilar = (m) => { // 4x4, sütun düzeni -> derece
 const uzak = (a, b, o) => Math.hypot((a.x - b.x) * o, a.y - b.y, (a.z - b.z) * o);
 
 export class Analiz {
-  constructor({ video, kirpik, onDurum, onMikro, hassas = 5, ogrenmeMs = 20000, model: ayar = {} }) {
-    Object.assign(this, { video, kirpik, onDurum, onMikro, ayar });
+  constructor({ video, kirpik, onDurum, onMikro, onSoru = () => {}, hassas = 5, ogrenmeMs = 20000, model: ayar = {} }) {
+    Object.assign(this, { video, kirpik, onDurum, onMikro, onSoru, ayar });
+    this.soru = new SoruModu(onSoru);
     this.g = kirpik.getContext('2d', { alpha: false });
     this.motor = new Engine({ sensitivity: hassas, calibMs: ogrenmeMs });
     this.tur = 0;
@@ -37,8 +39,12 @@ export class Analiz {
     this.model = await modelYukle(this.ayar);
     this.tur++;
     this.sonT = -1; this.sonDurum = 0; this.kutu = null; this.sonuc = null; this.islemMs = [];
-    this.motor.recalibrate();
+    this.ogren();
     this.dongu(this.tur);
+  }
+  ogren() { this.motor.recalibrate(); this.soru.sifirla(); }
+  soruBasla(kontrol) {
+    if (!this.soru.basla(this.sonT, kontrol) && !this.soru.aktif) this.onSoru({ t: 'q', faz: 'hazirdegil', not: 'Önce normal yüzünü öğrenmem gerek, birkaç saniye bekle' });
   }
   dur() { this.tur++; }
 
@@ -61,7 +67,7 @@ export class Analiz {
       for (const p of l) { if (p.x < a) a = p.x; if (p.x > b) b = p.x; }
       if (b - a > gen) { gen = b - a; en = i; }
     });
-    if (en < 0) { this.sonuc = this.motor.push(null); this.kutu = null; }
+    if (en < 0) { this.sonuc = this.motor.push(null); this.kutu = null; this.soru.yuzYok(t); }
     else {
       const l = r.faceLandmarks[en], bs = {}, o = v.videoWidth / v.videoHeight;
       for (const c of r.faceBlendshapes[en].categories) bs[c.categoryName] = c.score;
@@ -73,7 +79,9 @@ export class Analiz {
       const h = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, h: y1 - y0 }, k = this.kutu;
       this.kutu = k ? { cx: k.cx + 0.15 * (h.cx - k.cx), cy: k.cy + 0.15 * (h.cy - k.cy), h: k.h + 0.1 * (h.h - k.h) } : h;
       this.yuzPx = Math.round(gen * v.videoWidth);
-      this.sonuc = this.motor.push({ t, bs, pose: acilar(r.facialTransformationMatrixes[en].data), size: gen });
+      const pose = acilar(r.facialTransformationMatrixes[en].data);
+      this.sonuc = this.motor.push({ t, bs, pose, size: gen });
+      this.soru.push(t, bs, pose, this.sonuc);
       this.bs = bs;
       const m = this.sonuc.micro;
       if (m) {
@@ -94,11 +102,11 @@ export class Analiz {
     const s = this.sonuc, ek = { t: 's', fps: this.fps };
     if (!s || s.status === 'yuz-yok') return { ...ek, etiket: 'Durum', durum: 'Yüz yok', kanit: '', yorum: 'Karşındaki kadrajda değil', sor: 'Yüzüne doğru bak', bars: SIFIR, iz: null };
     if (s.status !== 'canli') return { ...ek, etiket: `Hazırlık, %${Math.round((s.progress ?? 0) * 100)}`, durum: 'Öğreniyor', kanit: '', yorum: 'Kişinin normal yüzünü öğreniyorum', sor: 'Havadan sudan konuş', bars: SIFIR, iz: null };
-    const d = durumYorum(s.state, s.speaking);
+    const d = this.soru.metin() ?? durumYorum(s.state, s.speaking);
     // Yüz küçükse mikro hareket birkaç pikselin altında kalır.
     if (s.moving) d.kanit = 'Baş hareketi var, okuma bekliyor';
     else if (this.yuzPx < 110) d.kanit = 'Yüz çok uzak, biraz yaklaş';
-    return { ...ek, etiket: 'Şu an', ...d, bars: s.bars.map((b) => +b.toFixed(2)), iz: [s.iz.agiz, s.iz.goz, s.iz.kas].map((x) => +Math.max(0, x).toFixed(2)) };
+    return { ...ek, etiket: 'Şu an', ...d, bars: this.soru.g.map((b) => +b.toFixed(2)), iz: [s.iz.agiz, s.iz.goz, s.iz.kas].map((x) => +Math.max(0, x).toFixed(2)) };
   }
 
   // Pencere için yüzü ortalar.

@@ -22,3 +22,39 @@
 .panel.mikro .pencere { box-shadow: 0 0 0 5px #ff9db0; }
 .panel.mikro .etiket, .panel.mikro .kanit { color: #ff9db0; }
 @media (prefers-reduced-motion: reduce) { .panel .dolu { transition: none; } }
+.panel .cubuklar { gap: 14px; }
+.panel .cubuklar .ad { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; }
+.panel .cubuklar .ad span { font-weight: 500; color: #c3cad1; }
+.soru { width: 552px; max-width: 100%; height: 552px; display: flex; flex-direction: column; gap: 12px; }
+.soru h1 { font-size: 33px; line-height: 1.08; font-weight: 800; margin: 0; }
+.soru p { font-size: 20px; line-height: 1.35; margin: 0; }
+.soru .gri { color: #c3cad1; font-weight: 500; }
+.soru .pembe { color: #ff9db0; }
+.soru .mavi, .soru .sor { color: #a9d2ff; }
+.soru .ust { display: flex; gap: 22px; height: 230px; }
+.soru .yuzKutu { width: 220px; height: 230px; flex: none; border-radius: 28px; overflow: hidden; background: #1c1e21; }
+.soru .yuzKutu.kucuk { width: 180px; height: 190px; }
+.soru .yuzKutu.iz { box-shadow: 0 0 0 5px #ff9db0; }
+.soru .yuz { width: 100%; height: 100%; object-fit: cover; display: block; }
+.soru .yan { flex: 1; display: flex; flex-direction: column; justify-content: space-between; font-size: 17px; }
+.soru .olcek { display: flex; flex-direction: column; gap: 11px; }
+.soru .baslik { display: flex; justify-content: space-between; font-size: 18px; }
+.soru .yol { height: 8px; margin-top: 4px; border-radius: 4px; background: #2a2f35; }
+.soru .dolu { height: 8px; border-radius: 4px; background: #7d8791; }
+.soru .dolu.cok { background: #fff; }
+.soru .olay { height: 112px; flex: none; display: flex; flex-direction: column; gap: 5px; font-size: 18px; line-height: 1.3; }
+.soru .olay > div { display: flex; gap: 14px; }
+.soru .olay span { width: 66px; flex: none; }
+.soru .yorum { font-size: 24px; line-height: 1.15; font-weight: 700; }
+.soru .sor { font-size: 19px; line-height: 1.25; }
+.soru .hazir { display: flex; gap: 22px; align-items: center; }
+.soru .adimlar { display: flex; flex-direction: column; gap: 18px; }
+.soru .adim { display: flex; gap: 14px; align-items: center; font-size: 21px; }
+.soru .adim span { width: 38px; height: 38px; flex: none; border-radius: 19px; background: #2a2f35; display: grid; place-items: center; font-weight: 800; }
+.soru .adim .tamam { background: #fff; color: #000; }
+.soru .sorular { display: flex; flex-direction: column; gap: 16px; font-size: 18px; line-height: 1.3; }
+.soru .sorular > div { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.soru .sorular > div > b { flex: none; }
+.soru .sorular div div b { font-size: 22px; }
+.soru .alt { display: flex; gap: 12px; margin-top: auto; }
+.soru .alt button { flex: 1; }

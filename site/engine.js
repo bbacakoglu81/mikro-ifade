@@ -72,7 +72,6 @@ export function guessEmotion(v) {
   return { key: best[0], score: best[1] };
 }
 
-export const BARS = ['Keyif', 'Şaşkınlık', 'Öfke', 'Üzüntü', 'Gerginlik'];
 function barsFrom(v) {
   return [
     v.gulus,
@@ -229,7 +228,8 @@ export class Engine {
     if (candKey !== this.stateCand?.key) this.stateCand = { key: candKey, since: t };
     if (t - this.stateCand.since >= 200) this.state = { key: candKey };
     return {
-      status: 'canli', micro, speaking, moving, bars: this.bars, iz,
+      status: 'canli', micro, speaking, moving, bars: this.bars, iz, blink,
+      ham: raw, cene: raw0.cene / (3 * this.threshold('cene')), // cene: konuşma eşiği katlanmadan
       state: { key: this.state.key, level: this.state.key ? clamp(g.score) : 0, moves },
     };
   }

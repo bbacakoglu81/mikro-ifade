@@ -15,7 +15,13 @@ ayırır ve ekranda duygu izi, süre (ms) ve olası yorum olarak gösterir.
 4. Uygulamanın adresini Meta AI uygulamasından ekle, gözlükte aç, "Başlat".
 Kare hızı 15'in altında kalırsa "Bilgisayarda hesapla"yı seç, gözlükteki kodu `bilgisayar.html`e yaz.
 
+## Soru modu
+Canlı ekranda "Soru modu"nu aç. Önce cevabını bildiğin iki soru sor, sonra asıl sorulara geç. Her sorun biter bitmez çimdikle
+(bilgisayarda Enter). Son 1 saniyeden başlayarak tepkiyi, bakışı, kaşı ve cevabın kaç saniyede başladığını okur.
+"Şüphe" kişinin kendi normalinden sapmadır, yalan kanıtı değildir: yalanı gösteren güvenilir bir yüz işareti bilinmiyor (PMC7767987).
+
 ## Parçalar
+- `site/soru.js` soru modu ve üç gösterge, `site/soruEkran.js` ekranları
 - `site/engine.js` algılama, `site/yorum.js` metinler, `site/analiz.js` video > okuma, `site/link.js` şifreli bağ
 - Testler: `npm install`, `npm test`, `npm run test:e2e` (Chrome, ffmpeg ve test videosu ister)
 
