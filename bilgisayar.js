@@ -1,5 +1,6 @@
 import { Panel } from './panel.js';
 import { Analiz } from './analiz.js';
+import { SoruEkran } from './soruEkran.js';
 import { Link, cleanCode, gathered, ICE, BROKERS } from './link.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,16 +10,22 @@ const panel = new Panel($('panel')), video = $('video');
 let link, pc, akis, selamZ;
 const yaz = (t) => { $('durumYazi').textContent = t; };
 
+const kayit = (s) => { const d = document.createElement('div'); d.textContent = `${new Date().toLocaleTimeString('tr')}  ${s}`; $('kayitlar').prepend(d); };
+const soruGoster = (ac) => { $('panel').hidden = ac; $('soruKok').hidden = !ac; if (ac) soru.ac(); else soru.birak(); };
+const soru = new SoruEkran($('soruKok'), { kaynak: panel.kirpik, sor: (k) => analiz.soruBasla(k), kapat: () => soruGoster(false) });
+
 const analiz = new Analiz({
   video, kirpik: panel.kirpik, ogrenmeMs: +(q.get('ogrenme') ?? 20000),
   model: { islemci: (q.get('islemci') ?? 'GPU').toUpperCase(), yuz: +(q.get('yuz') ?? 2) },
   // yuz: 2, çünkü model tek yüzde noktaları zaman içinde yumuşatıp hızlı hareketi törpülüyor (test/yumusatma.mjs)
   onDurum: (m) => { if (m.etiket === 'Şu an') m.etiket = `Şu an, ${m.fps} kare/sn`; panel.al(m); link?.send(m); },
+  onSoru: (m) => {
+    soru.al(m); link?.send(m);
+    if (m.faz === 'sonuc' && !m.gecersiz) kayit(`${m.no}. soru: ${m.baslik} (${m.etiket}). ${m.ozet}`);
+  },
   onMikro: (m) => {
     panel.al(m); link?.send(m);
-    const d = document.createElement('div');
-    d.textContent = `${new Date().toLocaleTimeString('tr')}  ${m.durum}. ${m.etiket}, ${m.guc}. ${m.kanit}`;
-    $('kayitlar').prepend(d);
+    kayit(`${m.durum}. ${m.etiket}, ${m.guc}. ${m.kanit}`);
   },
 });
 window.__analiz = analiz;
@@ -34,6 +41,7 @@ async function kaynak(stream) {
   stream.getVideoTracks()[0].onended = () => { dur(); yaz('Görüntü kesildi'); };
 }
 function dur() {
+  soruGoster(false); soru.sifirla();
   analiz.dur();
   clearInterval(selamZ);
   akis?.getTracks().forEach((t) => { t.onended = null; t.stop(); }); akis = null;
@@ -51,7 +59,8 @@ $('gozluk').onclick = dene(async () => {
   yaz('Gözlük bekleniyor');
   const selam = () => link?.send({ t: 'merhaba', video: pc?.connectionState === 'connected' });
   link = new Link({ code: kod, role: 'bilgisayar', brokers, onChange: selam, onMessage: async (m) => {
-    if (m.t === 'ogren') analiz.motor.recalibrate();
+    if (m.t === 'ogren') analiz.ogren();
+    if (m.t === 'soru') analiz.soruBasla(!!m.kontrol);
     if (m.t !== 'offer') return;
     pc?.close();
     const p = (pc = new RTCPeerConnection({ iceServers: ICE }));
@@ -66,7 +75,8 @@ $('gozluk').onclick = dene(async () => {
   selamZ = setInterval(selam, 2500);
 });
 $('dur').onclick = dur;
-$('ogren').onclick = () => analiz.motor.recalibrate();
+$('ogren').onclick = () => { analiz.ogren(); soru.sifirla(); soruGoster(false); };
+$('soruAc').onclick = () => { if (akis) soruGoster(true); else yaz('Önce bir görüntü kaynağı seç'); };
 $('hassas').oninput = (e) => analiz.motor.setSensitivity(+e.target.value);
 $('csv').onclick = () => {
   const c = analiz.csv();

@@ -35,13 +35,14 @@ video { width: 100%; max-height: 320px; background: #1b2126; border-radius: 16px
     <button id="web">Bu bilgisayarın kamerasıyla dene</button>
     <button id="pencere">Görüntülü arama penceresini oku</button>
     <p id="durumYazi" role="status"></p>
+    <button id="soruAc">Soru modu</button>
     <label for="hassas">Hassasiyet: solda az uyarı, sağda çok uyarı</label>
     <input id="hassas" type="range" min="1" max="10" value="5">
     <button id="ogren">Normal yüzü yeniden öğren</button>
     <button id="csv">Kayıtları indir (CSV)</button>
     <button id="dur">Durdur</button>
   </div>
-  <div class="sol"><div id="panel" class="panel"></div><video id="video" muted playsinline></video></div>
+  <div class="sol"><div id="panel" class="panel"></div><div id="soruKok" hidden></div><video id="video" muted playsinline></video></div>
   <div id="kayitlar"></div>
 </main>
 <script type="module" src="bilgisayar.js"></script>

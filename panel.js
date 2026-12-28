@@ -1,5 +1,5 @@
 // Okuma panosu: gözlükte ve bilgisayarda aynı görünüm.
-import { BARS } from './engine.js';
+import { GOSTERGE, seviye } from './soru.js';
 const MIKRO_MS = 4000, PENCERE_MS = 5000;
 const RENK = ['#ffffff', '#a9d2ff', '#ffd27a'], AD = ['Ağız', 'Göz', 'Kaş'];
 const yaz = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -8,13 +8,14 @@ export class Panel {
   constructor(kok) {
     kok.innerHTML = `
 <div class="ust"><div class="pencere"><canvas class="kirpik" width="280" height="270"></canvas><span class="bos">Görüntü yok</span></div>
-<div class="sag"><div><div class="etiket"></div><h1 class="durum">…</h1></div><div class="cubuklar">${BARS.map((a) => `<div><div class="ad">${a}</div><div class="yol"><div class="dolu"></div></div></div>`).join('')}</div></div></div>
+<div class="sag"><div><div class="etiket"></div><h1 class="durum">…</h1></div><div class="cubuklar">${GOSTERGE.map((a) => `<div><div class="ad">${a}<span></span></div><div class="yol"><div class="dolu"></div></div></div>`).join('')}</div></div></div>
 <canvas class="iz" width="552" height="70" role="img" aria-label="Son 5 saniyede ağız, göz ve kaş hareketi"></canvas>
 <div class="yazi"><div class="kanit"></div><div class="yorum"></div><div class="sor"></div></div>`;
     const $ = (c) => kok.querySelector('.' + c);
     Object.assign(this, { kok, kirpik: $('kirpik'), bos: $('bos'), etiket: $('etiket'), durum: $('durum'), kanit: $('kanit'), yorum: $('yorum'), sor: $('sor'), izC: $('iz') });
     this.g = this.izC.getContext('2d');
     this.satir = [...$('cubuklar').children];
+    this.sev = this.satir.map((s) => s.querySelector('span'));
     this.dolu = this.satir.map((s) => s.querySelector('.dolu'));
     this.nokta = []; this.isaret = []; this.bitis = 0; this.olaylar = [];
   }
@@ -38,8 +39,7 @@ export class Panel {
   }
   metin(m) { for (const k of ['etiket', 'durum', 'kanit', 'yorum', 'sor']) yaz(this[k], m[k] ?? ''); }
   cubuk(b) {
-    const tepe = Math.max(...b);
-    b.forEach((v, i) => { this.dolu[i].style.transform = `scaleX(${v})`; this.satir[i].classList.toggle('en', v === tepe && v > 0.3); });
+    b.forEach((v, i) => { this.dolu[i].style.transform = `scaleX(${v})`; this.satir[i].classList.toggle('en', v > 0.65); yaz(this.sev[i], seviye(v)); });
   }
   ciz(t) {
     const { g } = this, W = this.izC.width, H = this.izC.height, X = (z) => 58 + ((z - t + PENCERE_MS) / PENCERE_MS) * (W - 58);
@@ -58,5 +58,5 @@ export class Panel {
       g.stroke();
     }
   }
-  sifirla(m) { this.kok.classList.remove('mikro'); this.bitis = 0; this.nokta = []; this.cubuk([0, 0, 0, 0, 0]); this.g.clearRect(0, 0, 999, 99); this.metin(m); }
+  sifirla(m) { this.kok.classList.remove('mikro'); this.bitis = 0; this.nokta = []; this.cubuk([0, 0, 0]); this.g.clearRect(0, 0, 999, 99); this.metin(m); }
 }
