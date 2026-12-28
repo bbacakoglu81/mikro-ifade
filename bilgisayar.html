@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mikro İfade: bilgisayar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="panel.css">
+<style>
+body { margin: 0; background: #0d1114; color: #fff; font: 500 16px/1.45 system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px; }
+.sol { display: flex; flex-direction: column; gap: 14px; }
+.sol > h1 { font-size: 30px; line-height: 1.1; margin: 0; }
+p { margin: 0; color: #c3cad1; }
+label { font-weight: 700; }
+input:not([type=range]) { width: 100%; height: 48px; border-radius: 12px; border: 1px solid #56616b; background: #0d1114; color: #fff; font: 700 22px ui-monospace, monospace; letter-spacing: 3px; padding: 0 14px; }
+input[type=range] { width: 100%; accent-color: #a9d2ff; }
+button { min-height: 48px; border: 0; border-radius: 24px; background: #2a333a; color: #fff; font: 700 16px system-ui, sans-serif; padding: 0 18px; }
+button.ana { background: #fff; color: #0d1114; }
+:focus-visible { outline: 3px solid #a9d2ff; outline-offset: 2px; }
+#durumYazi { color: #ff9db0; min-height: 1.4em; }
+video { width: 100%; max-height: 320px; background: #1b2126; border-radius: 16px; }
+#kayitlar { grid-column: 1 / -1; font-size: 15px; color: #c3cad1; }
+#kayitlar div { padding: 6px 0; border-top: 1px solid #2a333a; }
+</style>
+</head>
+<body>
+<main>
+  <div class="sol">
+    <h1>Mikro İfade</h1>
+    <label for="kod">Gözlükteki kod</label>
+    <input id="kod" autocomplete="off" spellcheck="false" maxlength="9" placeholder="8 karakter">
+    <button id="gozluk" class="ana">Gözlük kamerasına bağlan</button>
+    <button id="web">Bu bilgisayarın kamerasıyla dene</button>
+    <button id="pencere">Görüntülü arama penceresini oku</button>
+    <p id="durumYazi" role="status"></p>
+    <label for="hassas">Hassasiyet: solda az uyarı, sağda çok uyarı</label>
+    <input id="hassas" type="range" min="1" max="10" value="5">
+    <button id="ogren">Normal yüzü yeniden öğren</button>
+    <button id="csv">Kayıtları indir (CSV)</button>
+    <button id="dur">Durdur</button>
+  </div>
+  <div class="sol"><div id="panel" class="panel"></div><video id="video" muted playsinline></video></div>
+  <div id="kayitlar"></div>
+</main>
+<script type="module" src="bilgisayar.js"></script>
+</body>
+</html>
