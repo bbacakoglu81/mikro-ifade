@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mikro İfade</title>
+<meta name="viewport" content="width=600, height=600, initial-scale=1">
+<meta name="description" content="Karşındaki kişinin yüzündeki anlık değişimleri gözlükte gösterir.">
+<meta name="mrbd-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="gozluk.css">
+</head>
+<body>
+<main id="giris" class="ekran">
+  <h1>Mikro İfade</h1>
+  <p id="bilgi">Kamera karşındaki kişinin yüzünü okur. Görüntü kaydedilmez. Bilgisayarda hesaplamayı seçmezsen gözlükten çıkmaz.</p>
+  <p id="hata" class="pembe" role="status"></p>
+  <div class="dizi">
+    <button id="basla">Başlat</button>
+    <button id="bilgisayar">Bilgisayarda hesapla</button>
+    <button id="ornek">Örnek göster</button>
+  </div>
+</main>
+<main id="canli" class="ekran" hidden>
+  <div id="panel" class="panel"></div>
+  <div class="alt"><button id="dur">Durdur</button><button id="anlar">Son anlar</button></div>
+</main>
+<main id="liste" class="ekran" hidden>
+  <h1>Son anlar</h1>
+  <div id="satirlar"></div>
+  <div class="alt"><button id="geri">Geri</button><button id="ogren">Yeniden öğren</button></div>
+</main>
+<video id="video" muted playsinline></video>
+<script type="module" src="gozluk.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+.panel { width: 552px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.panel h1 { font-size: 33px; line-height: 1.08; font-weight: 800; margin: 0; }
+.panel .ust { display: flex; gap: 22px; height: 270px; }
+.panel .pencere { width: 280px; height: 270px; flex: 0 1 280px; border-radius: 28px; overflow: hidden; background: #1c1e21; position: relative; }
+.panel .pencere canvas, .panel .pencere .bos { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel .pencere canvas { object-fit: cover; }
+.panel .bos { display: grid; place-items: center; text-align: center; padding: 16px; font-size: 18px; color: #c3cad1; }
+.panel .sag { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.panel .etiket { font-size: 17px; color: #c3cad1; }
+.panel .cubuklar { display: flex; flex-direction: column; gap: 7px; }
+.panel .ad { font-size: 16px; line-height: 1.2; }
+.panel .yol { height: 7px; border-radius: 4px; background: #2a2f35; overflow: hidden; }
+.panel .dolu { height: 7px; border-radius: 4px; background: #7d8791; transform: scaleX(0); transform-origin: left; transition: transform 100ms linear; }
+.panel .en .dolu { background: #fff; }
+.panel .iz { width: 100%; height: auto; }
+.panel .yazi { height: 118px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.panel .kanit { font-size: 17px; color: #c3cad1; }
+.panel .yorum { font-size: 25px; line-height: 1.12; font-weight: 700; }
+.panel .sor { font-size: 19px; line-height: 1.2; color: #a9d2ff; }
+.panel.mikro .pencere { box-shadow: 0 0 0 5px #ff9db0; }
+.panel.mikro .etiket, .panel.mikro .kanit { color: #ff9db0; }
+@media (prefers-reduced-motion: reduce) { .panel .dolu { transition: none; } }
